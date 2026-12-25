@@ -34,9 +34,10 @@ mkdirSync(out, { recursive: true });
 for (const name of WALLETS)
 {
     const module = readFileSync(join(brandedDir, `${ name }.svg.js`), 'utf8');
-    // The module is `var <ident> = '<svg .../>'` then a blank line and the export -
-    // note there is NO trailing semicolon, so the terminator is the export itself.
-    const match = module.match(/=\s*'([\s\S]*?)'\s*\r?\n\s*export/);
+    // The module is `var <ident>='<svg .../>';export{...}`, minified onto one line.
+    // Releases before 4.1 had no semicolon and a blank line there instead, so the
+    // terminator is the export itself.
+    const match = module.match(/=\s*'([\s\S]*?)'\s*;?\s*export\b/);
     if (match === null)
     {
         throw new Error(`could not extract the svg literal from ${ name }.svg.js`);
