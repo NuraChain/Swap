@@ -13,7 +13,7 @@
 # baked in (see .env.example), and the indexer needs a PostgreSQL DATABASE_URL:
 #   docker run --env-file .env -p 4400:4400 nuraswap
 
-ARG NODE_VERSION=24
+ARG NODE_VERSION=26
 
 FROM node:${NODE_VERSION}-slim AS build
 WORKDIR /app
