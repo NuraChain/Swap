@@ -292,12 +292,18 @@ export function startIndexer(options: IndexerOptions): RunningIndexer
 
     async function loop(): Promise<void>
     {
-        let from = await ensureIdentity();
-        indexedBlock = Number(from) - 1;
+        // Null until the identity check has answered. It runs inside the retry: an
+        // RPC that is down at boot costs polls, not the indexer.
+        let from: bigint | null = null;
         while (!stopped)
         {
             try
             {
+                if (from === null)
+                {
+                    from = await ensureIdentity();
+                    indexedBlock = Number(from) - 1;
+                }
                 const head = await client.getBlockNumber();
                 headBlock = Number(head);
                 if (head < BigInt(indexedBlock))

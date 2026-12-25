@@ -582,6 +582,23 @@ describe('resilience', () =>
         expect(await db.recentEvents(10)).toHaveLength(1);
     });
 
+    // The identity check is the loop's first read. Outside the retry it ended the
+    // indexer for good: a server that booted while the RPC was down served an
+    // empty market until someone restarted it, with /api/healthz saying ok.
+    it('starts indexing once the RPC comes back when it was down at boot', async () =>
+    {
+        const { log, lines } = fakeLogger();
+        scriptOnePool();
+        chain.failBlock = 3;
+        const indexer = run(log);
+
+        await settle(() => indexer.status().indexedBlock >= chain.height);
+
+        expect(lines.filter((line) => line.message.includes('indexer poll failed'))).toHaveLength(3);
+        expect(lines.some((line) => line.level === 'error')).toBe(false);
+        expect(await db.recentEvents(10)).toHaveLength(1);
+    });
+
     it('honours the confirmation cushion', async () =>
     {
         const { log } = fakeLogger();

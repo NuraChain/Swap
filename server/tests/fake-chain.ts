@@ -40,6 +40,8 @@ export class FakeChain
     public failGetLogs = 0;
     /** getBlockNumber throws this many times before answering (poll-failure path). */
     public failHead = 0;
+    /** getBlock throws this many times before answering (RPC down at boot). */
+    public failBlock = 0;
 
     constructor(blockCount: number, startTimestamp = 1_700_000_000)
     {
@@ -242,6 +244,11 @@ export class FakeChain
             },
             getBlock: async ({ blockNumber }: { blockNumber: bigint }): Promise<FakeBlock & { number: bigint }> =>
             {
+                if (this.failBlock > 0)
+                {
+                    this.failBlock--;
+                    throw new Error('rpc: block unavailable');
+                }
                 const block = this.blocks[Number(blockNumber)];
                 if (block === undefined)
                 {
